@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice - Balaji Roadlink</title>
+  <link rel="stylesheet" href="services.css">
+  <style>
+    body, html { margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; background: #f4f6fa; }
+    .invoice-container {
+      max-width: 520px;
+      margin: 3.5rem auto 2.5rem auto;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 32px #3949ab33;
+      padding: 2.2rem 2.5rem 2rem 2.5rem;
+      position: relative;
+      animation: fadeInUp 0.7s;
+    }
+    .invoice-header {
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+    .invoice-header img {
+      height: 54px; width: auto; border-radius: 10px; box-shadow: 0 2px 8px #3949ab22; margin-bottom: 0.5rem;
+    }
+    .invoice-company {
+      font-size: 1.25rem; font-weight: 700; color: #1a237e;
+    }
+    .invoice-company-info {
+      font-size: 0.98rem; color: #3949ab;
+    }
+    .invoice-title {
+      color: #1a237e; text-align: center; margin-bottom: 1.2rem;
+    }
+    .invoice-meta {
+      margin-bottom: 1.1rem; display: flex; justify-content: space-between;
+    }
+    .invoice-table {
+      width: 100%; border-collapse: collapse; margin-bottom: 1.2rem;
+    }
+    .invoice-table th, .invoice-table td {
+      padding: 8px 4px; border-bottom: 1px solid #eee; font-size: 1rem;
+    }
+    .invoice-table th {
+      background: #f4f6fa; color: #3949ab; border-bottom: 1.5px solid #e0e0e0;
+    }
+    .invoice-table td { color: #222; }
+    .invoice-grand-total {
+      font-weight: 700; color: #1a237e; text-align: right; font-size: 1.13rem; margin-bottom: 1.2rem;
+    }
+    .invoice-thankyou {
+      margin-top: 1.2rem; font-size: 0.98rem; color: #3949ab; text-align: center;
+    }
+    .invoice-btns {
+      display: flex; justify-content: center; gap: 1.2rem; margin-top: 1.2rem;
+    }
+    .invoice-btn {
+      background: #1a237e; color: #fff; border: none; border-radius: 20px; padding: 0.7em 2em; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: background 0.2s, transform 0.2s;
+    }
+    .invoice-btn:hover { background: #3949ab; transform: scale(1.04); }
+    .invoice-back {
+      position: absolute; left: 1.5rem; top: 1.5rem; color: #3949ab; font-weight: 700; text-decoration: none; font-size: 1.1rem; transition: color 0.2s;
+    }
+    .invoice-back:hover { color: #1a237e; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 600px) {
+      .invoice-container { max-width: 98vw; padding: 1.2rem 0.5rem; }
+      .invoice-back { left: 0.7rem; top: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-container" id="invoiceContainer">
+    <a href="order.html" class="invoice-back">← Back to Orders</a>
+    <div class="invoice-header">
+      <img src="Logo.png" alt="Balaji Roadlink Logo">
+      <div class="invoice-company">Balaji Roadlink</div>
+      <div class="invoice-company-info">Shrirampur, Maharashtra, India</div>
+      <div class="invoice-company-info">info@balajiroadlink.com | +91 8788794554</div>
+    </div>
+    <h2 class="invoice-title">Invoice</h2>
+    <div id="invoiceMeta" class="invoice-meta"></div>
+    <table class="invoice-table" id="invoiceTable"></table>
+    <div id="invoiceGrandTotal" class="invoice-grand-total"></div>
+    <div class="invoice-thankyou">Thank you for choosing Balaji Roadlink!</div>
+    <div class="invoice-btns">
+      <button id="printInvoiceBtn" class="invoice-btn">Print / Download</button>
+    </div>
+  </div>
+  <script>
+    function renderInvoice() {
+      let orders = [];
+      try { orders = JSON.parse(localStorage.getItem('invoiceOrder')) || []; } catch { orders = []; }
+      if (!orders.length) {
+        document.getElementById('invoiceContainer').innerHTML = '<div style="text-align:center;color:#888;font-size:1.2rem;margin:3rem 0;">No invoice data found.<br><a href="order.html">Return to Orders</a></div>';
+        return;
+      }
+      const orderId = 'ORD' + Date.now().toString().slice(-6);
+      const dateStr = new Date().toLocaleString();
+      let total = 0;
+      document.getElementById('invoiceMeta').innerHTML = `<div><b>Order ID:</b> ${orderId}</div><div><b>Date:</b> ${dateStr}</div>`;
+      let tableHtml = `<thead><tr><th>Vehicle</th><th>Material</th><th style='text-align:right;'>Distance</th><th style='text-align:right;'>Rate</th><th style='text-align:right;'>Total</th></tr></thead><tbody>`;
+      orders.forEach(order => {
+        total += order.total;
+        tableHtml += `<tr><td>${order.name}</td><td>${order.material}</td><td style='text-align:right;'>${order.distance} km</td><td style='text-align:right;'>₹${order.price}</td><td style='text-align:right;'>₹${order.total.toLocaleString()}</td></tr>`;
+      });
+      tableHtml += '</tbody>';
+      document.getElementById('invoiceTable').innerHTML = tableHtml;
+      document.getElementById('invoiceGrandTotal').textContent = `Grand Total: ₹${total.toLocaleString()}`;
+    }
+    renderInvoice();
+    document.getElementById('printInvoiceBtn').onclick = function() {
+      const printWindow = window.open('', '', 'width=600,height=800');
+      printWindow.document.write('<html><head><title>Order Invoice</title>');
+      printWindow.document.write('<style>body{font-family:Montserrat,sans-serif;padding:2rem;}h2{color:#1a237e;}b{color:#3949ab;}table{width:100%;border-collapse:collapse;margin-bottom:1.2rem;}th,td{padding:7px 4px;border-bottom:1px solid #eee;}th{background:#f4f6fa;color:#3949ab;}tfoot td{font-weight:700;color:#1a237e;}</style>');
+      printWindow.document.write('</head><body>');
+      printWindow.document.write(document.getElementById('invoiceContainer').innerHTML);
+      printWindow.document.write('</body></html>');
+      printWindow.document.close();
+      printWindow.print();
+    };
+  </script>
+</body>
+</html> 

@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Visualization - Balaji Roadlink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #1a237e 60%, #3949ab 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .orders-visualization {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #1a237e;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #e0e0e0;
+            text-align: center;
+        }
+        
+        .order-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .order-timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #1a237e, #3949ab, #667eea);
+            border-radius: 2px;
+        }
+        
+        .order-item {
+            position: relative;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            margin-left: 20px;
+        }
+        
+        .order-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: #1a237e;
+        }
+        
+        .order-item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 30px;
+            width: 20px;
+            height: 20px;
+            background: #1a237e;
+            border: 4px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px #1a237e;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .order-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1a237e;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .vehicle-icon {
+            font-size: 2rem;
+        }
+        
+        .order-status {
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+        
+        .status-processing {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #74b9ff;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #55a3ff;
+        }
+        
+        .order-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .detail-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #1a237e;
+            transition: transform 0.2s;
+        }
+        
+        .detail-group:hover {
+            transform: translateY(-2px);
+        }
+        
+        .detail-group[style*="background: #e8f5e8"] {
+            border-left-color: #4CAF50;
+            box-shadow: 0 2px 8px rgba(76,175,80,0.1);
+        }
+        
+        .detail-group[style*="background: #e3f2fd"] {
+            border-left-color: #2196F3;
+            box-shadow: 0 2px 8px rgba(33,150,243,0.1);
+        }
+        
+        .detail-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-value {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .route-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .route-title {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .route-display {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .route-arrow {
+            margin: 0 15px;
+            font-size: 1.5rem;
+        }
+        
+        .order-summary {
+            background: #e3f2fd;
+            border: 2px solid #2196F3;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .summary-title {
+            font-size: 1rem;
+            color: #1976D2;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .summary-amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a237e;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #666;
+        }
+        
+        .empty-state h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #1a237e;
+        }
+        
+        .empty-state p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .cta-btn {
+            background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+            color: white;
+            padding: 18px 35px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 8px 25px rgba(26, 35, 126, 0.3);
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(26, 35, 126, 0.4);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-pending { width: 0%; }
+        .progress-processing { width: 50%; }
+        .progress-completed { width: 100%; }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .content { padding: 20px; }
+            .dashboard-stats { grid-template-columns: 1fr; }
+            .order-details-grid { grid-template-columns: 1fr; }
+            .back-btn { position: relative; top: auto; left: auto; margin-bottom: 20px; }
+            .order-item { margin-left: 10px; }
+            .order-item::before { left: -25px; }
+            .order-timeline { padding-left: 20px; }
+            .order-timeline::before { left: 10px; }
+            
+            /* Payment Completion Status Responsive */
+            .payment-completion-status {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px;
+            }
+            
+            .payment-success-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 2rem;
+            }
+            
+            /* Shipping Section Responsive */
+            .shipping-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .shipping-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .shipping-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .order-item:nth-child(1) { animation-delay: 0.1s; }
+        .order-item:nth-child(2) { animation-delay: 0.2s; }
+        .order-item:nth-child(3) { animation-delay: 0.3s; }
+        .order-item:nth-child(4) { animation-delay: 0.4s; }
+        .order-item:nth-child(5) { animation-delay: 0.5s; }
+        
+        /* Payment Button Styles */
+        .proceed-payment-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(76,175,80,0.3);
+        }
+        
+        .proceed-payment-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+        }
+        
+        /* Payment Modal Styles */
+        .payment-modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .payment-modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideInUp 0.3s ease-out;
+        }
+        
+        @keyframes slideInUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .payment-header {
+            background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .payment-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        
+        .close-payment-btn {
+            font-size: 2rem;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .close-payment-btn:hover {
+            opacity: 0.7;
+        }
+        
+        .payment-body {
+            padding: 30px;
+        }
+        
+        .order-payment-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .payment-amount {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .amount-label {
+            font-size: 1rem;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .amount-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a237e;
+        }
+        
+        .payment-order-details {
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+        }
+        
+        .payment-methods h3 {
+            color: #1a237e;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .payment-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .payment-option:hover {
+            border-color: #1a237e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(26,35,126,0.1);
+        }
+        
+        .payment-option.selected {
+            border-color: #4CAF50;
+            background: #f1f8e9;
+        }
+        
+        .payment-icon {
+            font-size: 2rem;
+            margin-right: 20px;
+        }
+        
+        .payment-text {
+            flex: 1;
+        }
+        
+        .payment-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .payment-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .payment-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .payment-option.selected .payment-radio {
+            border-color: #4CAF50;
+            background: #4CAF50;
+            position: relative;
+        }
+        
+        .payment-option.selected .payment-radio::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        /* QR Payment Section */
+        .qr-payment-section {
+            text-align: center;
+            margin: 25px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .qr-payment-section h3 {
+            color: #1a237e;
+            margin-bottom: 20px;
+        }
+        
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .qr-code {
+            position: relative;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .qr-code img {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+        }
+        
+        .qr-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .company-logo {
+            background: #1a237e;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .qr-details {
+            text-align: center;
+        }
+        
+        .qr-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+        
+        .qr-upi-id {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .qr-instructions {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* Card Payment Section */
+        .card-payment-section {
+            margin: 25px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .card-payment-section h3 {
+            color: #1a237e;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .card-payment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        /* Payment Actions */
+        .payment-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .pay-now-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(76,175,80,0.3);
+        }
+        
+        .pay-now-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+        }
+        
+        .cancel-payment-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .cancel-payment-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        /* Payment Completion Status Styles */
+        .payment-completion-status {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 8px 25px rgba(76,175,80,0.3);
+            border: 2px solid #4CAF50;
+            animation: paymentCompletionPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes paymentCompletionPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .payment-success-icon {
+            font-size: 2.5rem;
+            background: rgba(255,255,255,0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+        
+        .payment-success-text {
+            flex: 1;
+        }
+        
+        .payment-success-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .payment-success-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .payment-method-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: inline-block;
+            width: fit-content;
+        }
+        
+        .payment-date {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        /* Order Status Enhancement for Completed Orders */
+        .status-completed {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: 2px solid #4CAF50;
+            box-shadow: 0 4px 15px rgba(76,175,80,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-completed::before {
+            content: '🎉';
+            position: absolute;
+            right: -5px;
+            top: -5px;
+            font-size: 1.2rem;
+            animation: celebrationBounce 1s ease-in-out infinite;
+        }
+        
+        @keyframes celebrationBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-3px) rotate(10deg); }
+        }
+        
+        /* Enhanced Progress Bar for Completed Orders */
+        .progress-completed {
+            width: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A, #4CAF50);
+            background-size: 200% 100%;
+            animation: progressShine 2s ease-in-out infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Shipping Information Section Styles */
+        .shipping-info-section {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(33,150,243,0.3);
+            border: 2px solid #2196F3;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .shipping-info-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shippingShine 3s ease-in-out infinite;
+        }
+        
+        @keyframes shippingShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .shipping-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .shipping-icon {
+            font-size: 2rem;
+            background: rgba(255,255,255,0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .shipping-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .shipping-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .shipping-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .shipping-label {
+            display: block;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .shipping-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .shipping-status-active {
+            color: #4CAF50;
+            background: rgba(76,175,80,0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .shipping-message {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Responsive Design for Payment Modal */
+        @media (max-width: 768px) {
+            .payment-modal-content {
+                width: 95%;
+                margin: 5% auto;
+            }
+            
+            .payment-body {
+                padding: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .payment-actions {
+                flex-direction: column;
+            }
+            
+            .qr-code img {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='services.html'">← Back to Services</button>
+            <h1>Order Visualization Dashboard</h1>
+            <p>Track and visualize all your transport orders</p>
+        </div>
+        
+        <div class="content">
+            <div class="dashboard-stats" id="dashboard-stats">
+                <!-- Stats will be populated by JavaScript -->
+            </div>
+            
+            <div class="orders-visualization">
+                <h2 class="section-title">Order Timeline & Progress</h2>
+                <div class="order-timeline" id="orders-timeline">
+                    <!-- Orders will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Gateway Modal -->
+    <div id="payment-modal" class="payment-modal">
+        <div class="payment-modal-content">
+            <div class="payment-header">
+                <h2>Complete Your Payment</h2>
+                <span class="close-payment-btn" onclick="closePaymentModal()">&times;</span>
+            </div>
+            
+            <div class="payment-body">
+                <div class="order-payment-info">
+                    <div class="payment-amount">
+                        <span class="amount-label">Amount to Pay:</span>
+                        <span class="amount-value" id="payment-amount">₹0</span>
+                    </div>
+                    <div class="payment-order-details" id="payment-order-details">
+                        <!-- Order details will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="payment-methods">
+                    <h3>Choose Payment Method</h3>
+                    <div class="payment-options">
+                        <div class="payment-option" onclick="selectPaymentMethod('upi')">
+                            <div class="payment-icon">📱</div>
+                            <div class="payment-text">
+                                <div class="payment-name">UPI Payment</div>
+                                <div class="payment-desc">Pay using any UPI app</div>
+                            </div>
+                            <div class="payment-radio" id="upi-radio"></div>
+                        </div>
+                        
+                        <div class="payment-option" onclick="selectPaymentMethod('card')">
+                            <div class="payment-icon">💳</div>
+                            <div class="payment-text">
+                                <div class="payment-name">Credit/Debit Card</div>
+                                <div class="payment-desc">Secure card payment</div>
+                            </div>
+                            <div class="payment-radio" id="card-radio"></div>
+                        </div>
+                        
+                        <div class="payment-option" onclick="selectPaymentMethod('netbanking')">
+                            <div class="payment-icon">🏦</div>
+                            <div class="payment-text">
+                                <div class="payment-name">Net Banking</div>
+                                <div class="payment-desc">Direct bank transfer</div>
+                            </div>
+                            <div class="payment-radio" id="netbanking-radio"></div>
+                        </div>
+                        
+                        <div class="payment-option" onclick="selectPaymentMethod('wallet')">
+                            <div class="payment-icon">👛</div>
+                            <div class="payment-text">
+                                <div class="payment-name">Digital Wallet</div>
+                                <div class="payment-desc">Paytm, PhonePe, etc.</div>
+                            </div>
+                            <div class="payment-radio" id="wallet-radio"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="qr-payment-section" id="qr-payment-section" style="display: none;">
+                    <h3>Scan QR Code to Pay</h3>
+                    <!-- 
+                    IMPORTANT: Replace the QR code image below with your actual QR code image
+                    Update the src attribute in the img tag below with your QR code image URL
+                    Example: src="path/to/your/qr-code.png" or src="your-qr-code-url"
+                    -->
+                    <div class="qr-container">
+                        <div class="qr-code">
+                            <img src="qr.jpg" alt="Payment QR Code" id="payment-qr-code">
+                            <div class="qr-overlay">
+                            <!-- <div class="company-logo"></div> -->
+                            </div>
+                        </div>
+                        <div class="qr-details">
+                            <div class="qr-amount">₹<span id="qr-amount">0</span></div>
+                            <div class="qr-upi-id">balaji.roadlink@okaxis</div>
+                            <div class="qr-instructions">Scan with any UPI app to pay</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-payment-section" id="card-payment-section" style="display: none;">
+                    <h3>Card Payment Details</h3>
+                    <form class="card-payment-form">
+                        <div class="form-group">
+                            <label>Card Number</label>
+                            <input type="text" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Expiry Date</label>
+                                <input type="text" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group">
+                                <label>CVV</label>
+                                <input type="text" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Cardholder Name</label>
+                            <input type="text" placeholder="Enter cardholder name">
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="payment-actions">
+                    <button class="pay-now-btn" onclick="processPayment()">
+                        💳 Pay Now
+                    </button>
+                    <button class="cancel-payment-btn" onclick="closePaymentModal()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load and display orders with visualization
+        function loadOrdersVisualization() {
+            const orderHistory = JSON.parse(localStorage.getItem('transportOrderHistory')) || [];
+            const statsContainer = document.getElementById('dashboard-stats');
+            const timelineContainer = document.getElementById('orders-timeline');
+            
+            // Update dashboard stats
+            const totalOrders = orderHistory.length;
+            const pendingOrders = orderHistory.filter(order => order.status === 'Pending').length;
+            const processingOrders = orderHistory.filter(order => order.status === 'Processing').length;
+            const completedOrders = orderHistory.filter(order => order.status === 'Completed').length;
+            const totalValue = orderHistory.reduce((sum, order) => sum + order.total, 0);
+            
+            statsContainer.innerHTML = `
+                <div class="stat-card fade-in">
+                    <div class="stat-number">${totalOrders}</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-number">${pendingOrders}</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-number">${processingOrders}</div>
+                    <div class="stat-label">Processing</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-number">₹${totalValue.toLocaleString()}</div>
+                    <div class="stat-label">Total Value</div>
+                </div>
+            `;
+            
+            // Display orders in timeline
+            if (orderHistory.length === 0) {
+                timelineContainer.innerHTML = `
+                    <div class="empty-state fade-in">
+                        <h3>No Orders Yet</h3>
+                        <p>You haven't placed any transport orders yet. Start by adding services to your cart and processing them!</p>
+                        <a href="services.html" class="cta-btn">Go to Services</a>
+                            </div>
+                        `;
+                return;
+            }
+            
+            // Sort orders by date (newest first)
+            const sortedOrders = orderHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            timelineContainer.innerHTML = sortedOrders.map((order, index) => {
+                const progressClass = `progress-${order.status.toLowerCase()}`;
+                const vehicleIcon = getVehicleIcon(order.name);
+                
+                return `
+                    <div class="order-item fade-in">
+                        <div class="order-header">
+                            <div class="order-title">
+                                <span class="vehicle-icon">${vehicleIcon}</span>
+                                ${order.name}
+                            </div>
+                            <div class="order-status status-${order.status.toLowerCase()}">${order.status}</div>
+                        </div>
+                        
+                        <div class="route-info">
+                            <div class="route-title">Transport Route</div>
+                            <div class="route-display">
+                                <span>${order.pickup}</span>
+                                <span class="route-arrow">→</span>
+                                <span>${order.drop}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-details-grid">
+                            <div class="detail-group">
+                                <div class="detail-title">Order ID</div>
+                                <div class="detail-value">${order.orderId}</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-title">Material</div>
+                                <div class="detail-value">${order.material}</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-title">Distance</div>
+                                <div class="detail-value">${order.distance} km</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-title">Rate</div>
+                                <div class="detail-value">₹${order.price}/km</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-title">Order Date</div>
+                                <div class="detail-value">${order.date}</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-title">Order Time</div>
+                                <div class="detail-value">${order.time}</div>
+                            </div>
+                            ${order.couponCode && order.discountPercentage > 0 ? `
+                            <div class="detail-group" style="background: #e8f5e8; border-left-color: #4CAF50;">
+                                <div class="detail-title">Coupon Applied</div>
+                                <div class="detail-value" style="color: #4CAF50;">${order.couponCode} (${order.discountPercentage}% off)</div>
+                            </div>
+                            <div class="detail-group" style="background: #e8f5e8; border-left-color: #4CAF50;">
+                                <div class="detail-title">Discount Amount</div>
+                                <div class="detail-value" style="color: #4CAF50;">₹${order.discountAmount.toLocaleString()}</div>
+                            </div>
+                            ` : ''}
+                            ${order.paymentMethod ? `
+                            <div class="detail-group" style="background: #e3f2fd; border-left-color: #2196F3;">
+                                <div class="detail-title">Payment Method</div>
+                                <div class="detail-value" style="color: #1976D2;">${getPaymentMethodDisplay(order.paymentMethod)}</div>
+                            </div>
+                            ` : ''}
+                            ${order.processedDate ? `
+                            <div class="detail-group">
+                                <div class="detail-title">Processed Date</div>
+                                <div class="detail-value">${order.processedDate}</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-title">Processed Time</div>
+                                <div class="detail-value">${order.processedTime}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="progress-bar">
+                            <div class="progress-fill ${progressClass}"></div>
+                        </div>
+                        
+                        <!-- Shipping/Dispatch Information for Completed Orders -->
+                        ${order.paymentCompleted ? `
+                        <div class="shipping-info-section">
+                            <div class="shipping-header">
+                                <div class="shipping-icon">🚚</div>
+                                <div class="shipping-title">Order Shipped & In Transit</div>
+                            </div>
+                            <div class="shipping-details">
+                                <div class="shipping-item">
+                                    <span class="shipping-label">Estimated Delivery:</span>
+                                    <span class="shipping-value">3-5 Business Days</span>
+                                </div>
+                                <div class="shipping-item">
+                                    <span class="shipping-label">Dispatch Date:</span>
+                                    <span class="shipping-value">${order.paymentDate}</span>
+                                </div>
+                                <div class="shipping-item">
+                                    <span class="shipping-label">Tracking Status:</span>
+                                    <span class="shipping-value shipping-status-active">Active</span>
+                                </div>
+                            </div>
+                            <div class="shipping-message">
+                                <strong>Your order has been successfully processed and is now on its way!</strong><br>
+                                You will receive updates on your delivery status.
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="order-summary">
+                            ${order.couponCode && order.discountPercentage > 0 ? `
+                            <div style="margin-bottom: 15px; padding: 10px; background: rgba(76,175,80,0.1); border-radius: 8px;">
+                                <div style="font-size: 0.9rem; color: #4CAF50; margin-bottom: 5px;">Pricing Breakdown</div>
+                                <div style="font-size: 0.8rem; color: #666;">
+                                    Base: ₹${order.baseTotal.toLocaleString()} | 
+                                    Discount: ₹${order.discountAmount.toLocaleString()} | 
+                                    Final: ₹${order.total.toLocaleString()}
+                                </div>
+                            </div>
+                            ` : ''}
+                            <div class="summary-title">Final Amount</div>
+                            <div class="summary-amount">₹${order.total.toLocaleString()}</div>
+                            
+                            <!-- Payment Button -->
+                            ${order.status === 'Processing' ? `
+                            <button class="proceed-payment-btn" onclick="proceedToPayment(${index})">
+                                💳 Proceed to Payment
+                            </button>
+                            ` : ''}
+                            
+                            <!-- Payment Completion Status -->
+                            ${order.paymentCompleted ? `
+                            <div class="payment-completion-status">
+                                <div class="payment-success-icon">✅</div>
+                                <div class="payment-success-text">
+                                    <div class="payment-success-title">Payment Completed!</div>
+                                    <div class="payment-success-details">
+                                        <span class="payment-method-badge">${getPaymentMethodDisplay(order.paymentMethod)}</span>
+                                        <span class="payment-date">${order.paymentDate} at ${order.paymentTime}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        </div>
+                    `;
+            }).join('');
+        }
+        
+        function getVehicleIcon(vehicleName) {
+            if (vehicleName.includes('Tata') || vehicleName.includes('BharatBenz')) {
+                return '🚛';
+            } else if (vehicleName.includes('Poclain')) {
+                return '🚜';
+            } else if (vehicleName.includes('Logistics')) {
+                return '🚚';
+            } else {
+                return '🚗';
+            }
+        }
+
+        function getPaymentMethodDisplay(method) {
+            const paymentMethods = {
+                'card': '💳 Credit/Debit Card',
+                'upi': '📱 UPI Payment',
+                'netbanking': '🏦 Net Banking',
+                'wallet': '👛 Digital Wallet',
+                'cash': '💰 Cash on Delivery'
+            };
+            return paymentMethods[method] || method.toUpperCase();
+        }
+        
+        // Load orders when page loads
+        document.addEventListener('DOMContentLoaded', loadOrdersVisualization);
+        
+        // Refresh data every 30 seconds for real-time updates
+        setInterval(loadOrdersVisualization, 30000);
+        
+        // Payment Gateway Functions
+        let currentPaymentOrder = null;
+        let selectedPaymentMethod = null;
+        
+        function proceedToPayment(orderIndex) {
+            const orderHistory = JSON.parse(localStorage.getItem('transportOrderHistory')) || [];
+            currentPaymentOrder = orderHistory[orderIndex];
+            
+            if (!currentPaymentOrder) {
+                alert('Order not found!');
+                return;
+            }
+            
+            // Populate payment modal
+            document.getElementById('payment-amount').textContent = `₹${currentPaymentOrder.total.toLocaleString()}`;
+            document.getElementById('qr-amount').textContent = currentPaymentOrder.total.toLocaleString();
+            
+            // Set order details
+            document.getElementById('payment-order-details').innerHTML = `
+                <strong>${currentPaymentOrder.name}</strong><br>
+                From: ${currentPaymentOrder.pickup} → To: ${currentPaymentOrder.drop}<br>
+                Order ID: ${currentPaymentOrder.orderId}
+            `;
+            
+            // Show payment modal
+            document.getElementById('payment-modal').style.display = 'block';
+            
+            // Reset payment method selection
+            resetPaymentMethodSelection();
+        }
+        
+        function closePaymentModal() {
+            document.getElementById('payment-modal').style.display = 'none';
+            currentPaymentOrder = null;
+            selectedPaymentMethod = null;
+            resetPaymentMethodSelection();
+        }
+        
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            
+            // Remove all selected states
+            resetPaymentMethodSelection();
+            
+            // Add selected state to chosen method
+            const selectedOption = document.getElementById(`${method}-radio`).parentElement;
+            selectedOption.classList.add('selected');
+            
+            // Show/hide payment sections based on method
+            hideAllPaymentSections();
+            
+            if (method === 'upi') {
+                document.getElementById('qr-payment-section').style.display = 'block';
+            } else if (method === 'card') {
+                document.getElementById('card-payment-section').style.display = 'block';
+            }
+        }
+        
+        function resetPaymentMethodSelection() {
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+        }
+        
+        function hideAllPaymentSections() {
+            document.getElementById('qr-payment-section').style.display = 'none';
+            document.getElementById('card-payment-section').style.display = 'none';
+        }
+        
+        function processPayment() {
+            if (!selectedPaymentMethod) {
+                alert('Please select a payment method first!');
+                return;
+            }
+            
+            if (!currentPaymentOrder) {
+                alert('Payment order not found!');
+                return;
+            }
+            
+            // Show payment processing
+            const payButton = document.querySelector('.pay-now-btn');
+            const originalText = payButton.innerHTML;
+            payButton.innerHTML = '⏳ Processing Payment...';
+            payButton.disabled = true;
+            
+            // Simulate payment processing
+            setTimeout(() => {
+                // Update order status to completed
+                const orderHistory = JSON.parse(localStorage.getItem('transportOrderHistory')) || [];
+                const orderIndex = orderHistory.findIndex(order => order.orderId === currentPaymentOrder.orderId);
+                
+                if (orderIndex !== -1) {
+                    orderHistory[orderIndex].status = 'Completed';
+                    orderHistory[orderIndex].paymentCompleted = true;
+                    orderHistory[orderIndex].paymentMethod = selectedPaymentMethod;
+                    orderHistory[orderIndex].paymentDate = new Date().toLocaleDateString();
+                    orderHistory[orderIndex].paymentTime = new Date().toLocaleTimeString();
+                    
+                    localStorage.setItem('transportOrderHistory', JSON.stringify(orderHistory));
+                }
+                
+                // Show success message
+                showPaymentSuccess();
+                
+                // Close payment modal
+                closePaymentModal();
+                
+                // Refresh orders display
+                loadOrdersVisualization();
+                
+            }, 3000);
+        }
+        
+        function showPaymentSuccess() {
+            // Create success notification
+            const successDiv = document.createElement('div');
+            successDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+                color: white;
+                padding: 30px;
+                border-radius: 20px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                z-index: 10001;
+                animation: paymentSuccess 0.5s ease-out;
+            `;
+            
+            successDiv.innerHTML = `
+                <div style="font-size: 4rem; margin-bottom: 20px;">✅</div>
+                <h3 style="margin: 0 0 15px 0; font-size: 1.5rem;">Payment Successful!</h3>
+                <p style="margin: 0; opacity: 0.9;">Your payment of ₹${currentPaymentOrder.total.toLocaleString()} has been processed successfully.</p>
+                <p style="margin: 10px 0 0 0; font-size: 0.9rem; opacity: 0.8;">Order ID: ${currentPaymentOrder.orderId}</p>
+            `;
+            
+            document.body.appendChild(successDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                successDiv.style.animation = 'paymentSuccessOut 0.5s ease-in';
+                setTimeout(() => {
+                    if (successDiv.parentNode) {
+                        successDiv.remove();
+                    }
+                }, 500);
+            }, 5000);
+        }
+        
+        // Close payment modal when clicking outside
+        window.addEventListener('click', (e) => {
+            const paymentModal = document.getElementById('payment-modal');
+            if (e.target === paymentModal) {
+                closePaymentModal();
+            }
+        });
+        
+        // Close payment modal with Escape key
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const paymentModal = document.getElementById('payment-modal');
+                if (paymentModal.style.display === 'block') {
+                    closePaymentModal();
+                }
+            }
+        });
+        
+        // Add CSS animations for payment success
+        const paymentStyle = document.createElement('style');
+        paymentStyle.textContent = `
+            @keyframes paymentSuccess {
+                from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+                to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            }
+            @keyframes paymentSuccessOut {
+                from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+                to { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(paymentStyle);
+    </script>
+</body>
+</html>
